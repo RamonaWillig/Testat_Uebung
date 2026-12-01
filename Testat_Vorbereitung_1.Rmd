@@ -1,0 +1,161 @@
+---
+title: "Testat Vorbereitung 1"
+author: "rw059"
+date: "2026-11-30"
+output: html_document
+---
+
+In diesem Dokument findet ihr Verständnisfragen und Übungsaufgaben fürs Testat. Versucht es gern ohne Hilfsmittel bzw. setzt sie da ein, wo ihr sie braucht. Dann merkt ihr, wo noch Lücken sind. Vieles ist auch nochmal zum Verständnis, also nicht erschrecken wenn ihr nicht alles direkt wisst. Uns geht es darum, dass ihr auch versteht, was ihr da tut ;) Viel Erfolg :)
+
+-------------
+# Allgemeine Fragen
+
+1. Was ist der Unterschied zwischen R und RStudio?
+
+2. Wann braucht man install.packages() und wann library()?
+
+3. Was macht %>% oder <|?
+
+4. Unterschied select() und filter()?
+
+5. Was macht arrange(desc(weight))?
+
+6. Nenne so viele logische Operatoren wie möglich mit Symbol und kurzer Erklärung (1-3 Wörter reichen). Logische Operatoren braucht man zum Filtern. 
+
+7. Was ist ein anderes Wort für Knoten?
+
+8a. Wie oft soll ein Knoten in der Nodelist stehen? 
+
+8b. Und in der Edgelist?
+
+9. Was ist snake_case und warum brauche ich das?
+
+10. Was sind die 6 degrees of separation?
+
+-------------
+## Chunk beschreiben
+
+Ein Chunk lautet: 
+```{r beispielchunk}
+noten %>%
+  select(name, note) %>%
+   filter(note < 2.0) 
+```
+   
+a). Erkläre in 1-2 Sätzen, was in diesem Chunk passiert.
+   
+b). Welche Spalten werden angezeigt?
+
+c). Welche Zeilen werden angezeigt?
+
+d). Was sind Annotationen und wie mache ich sie?
+
+
+-------------
+# Netzwerke beschreiben
+
+a) Was ist der Unterschied zwischen einem unimodalen, bimodalen und multimodalen Netzwerk?
+
+
+-------------
+
+# Deskriptive Netzwerkanalyse
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+# Pakete laden
+library(igraph)
+library(tidygraph)
+library(tidyverse)
+```
+
+Wir lesen das Beispielnetzwerk "Students" ein.
+
+```{r Netzwerk einlesen}
+
+# edgelist einlesen
+el <- read.csv("https://raw.githubusercontent.com/hdm-crpr/226305/master/data/crpr2/edges.csv", header=T, as.is=T, sep = ",")
+
+# Nodelist einlesen
+nl <- read.csv("https://raw.githubusercontent.com/hdm-crpr/226305/master/data/crpr2/nodes.csv", header=T, as.is=T, sep = ",")
+
+# erstellt das Netzwerk als tidygraph-Objekt
+s <- tbl_graph(nodes = nl, edges = el, directed = TRUE)
+
+# Netzwerk aufrufen
+s
+```
+
+a) Wie viele Knoten hat das Netzwerk?
+
+b) Wie viele Kanten hat das Netzwerk?
+
+c) Ist das Netzwerk gerichtet?
+
+d) Wie viele Komponenten hat das Netzwerk?
+
+e) Wie hoch ist die Dichte?
+
+f) Wie hoch ist die durchschnittliche Pfaddistanz?
+
+g) Wie hoch ist die Reziprozität?
+
+
+---------------
+
+# Zentralitätsmaße
+
+Berechne:
+
+Degree
+Indegree
+Outdegree
+Betweenness
+
+und beantworten:
+
+Wer hat den höchsten Degree?
+Wer hat den höchsten Indegree?
+Wer hat den höchsten Betweenness-Wert?
+
+### Verständnisfragen
+„Welche Person ist vermutlich die populärste?“
+
+„Welche Person bekommt die meisten Verbindungen?“
+
+„Welche Person verbindet Gruppen miteinander?“
+
+---------------
+# Weitere Funktionen
+
+In tidyverse ist schon das starwars-Netzwerk integriert, deshalb können wir das einfach so laden:
+```{r starwars_aufrufen}
+starwars # Netzwerk aufrufen
+
+?starwars # Codebuch anzeigen zum Netzwerk
+```
+
+c) Zeige nur die Spalten name und height an
+
+b) Finde alle Personen über 180cm
+
+c) und sortiere dann Absteigend nach größe 
+
+d) Wer ist die größte Figur im Datensatz?
+
+e) Und wer ist die kleinste?
+
+d) Füge in starwars eine neue Spalte hinzu, die die Größe in Metern anzeigt (statt height wäre das: height/100)
+
+e) Rechne die durchschnittliche Größe aller Charaktere im starwars-netzwerk aus
+
+f) Was macht dieser Code? (1-2 Sätze)
+```{r}
+starwars %>%
+  filter(species == "Droid") %>%
+  select(name)
+```
+
+---------------
+# Teil- und Egonetzwerke
