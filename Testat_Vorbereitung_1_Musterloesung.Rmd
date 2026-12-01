@@ -1,0 +1,291 @@
+---
+title: "Testat Vorbereitung 1"
+author: "rw059"
+date: "2026-11-30"
+output: html_document
+---
+
+In diesem Dokument findet ihr Verständnisfragen und Übungsaufgaben fürs Testat. Versucht es gern ohne Hilfsmittel bzw. setzt sie da ein, wo ihr sie braucht. Dann merkt ihr, wo noch Lücken sind. Vieles ist auch nochmal zum Verständnis, also nicht erschrecken wenn ihr nicht alles direkt wisst. Uns geht es darum, dass ihr auch versteht, was ihr da tut ;) Viel Erfolg :)
+
+-------------
+# Allgemeine Fragen
+
+1. Was ist der Unterschied zwischen R und RStudio?
+R ist das Programm und R Studio das Cockpit, mit dem man das Programm ausführt.
+
+2. Wann braucht man install.packages() und wann library()?
+install.packages() installiert ein Paket dauerhaft auf dem Computer und wird normalerweise nur einmal benötigt. library() lädt ein bereits installiertes Paket für die aktuelle R-Sitzung (braucht man für jede neue Sitzung)
+
+3. Was macht %>% oder <|?
+Das ist die Pipe, sie verknüpft bzw. verkettet verschiedene Funktionen miteinander. (Das spart Zeit und ist Übersichtlicher)
+
+4. Unterschied select() und filter()?
+Mit select() wählt man die Spalten eines Datensatzes aus, und mit filter() die Zeilen.
+
+5. Was macht arrange(desc(weight))?
+Die Funktion sortiert absteigend nach weight (i.d.R. Stärke der Beziehungen)
+
+6. Nenne so viele logische Operatoren wie möglich mit Symbol und kurzer Erklärung (1-3 Wörter reichen). Logische Operatoren braucht man zum Filtern. 
+> größer als 
+< kleiner als
+>= größer gleich
+<= kleiner gleich
+== ist gleich
+!= ist nicht gleich
+| oder (wenn man zwei Sachen in einem (z. B. filter Befehl) auswählen will)
+& und
+
+7. Was ist ein anderes Wort für Knoten?
+node
+
+8a. Wie oft soll ein Knoten in der Nodelist stehen? 
+Ein Mal
+
+8b. Und in der Edgelist?
+So oft, wie er Beziehungen hat
+
+9. Was ist snake_case und warum brauche ich das?
+D.h. kleingeschrieben und mit Unterstrich statt Leerzeichen. Dann passieren weniger Fehler durch Groß-/Kleinschreibung und mit Leerzeichen kann R nicht arbeiten
+
+10. Was sind die 6 degrees of deparation?
+Nach Stanley Milgram (1960s): Six degrees of separation/Small world
+Jede/r ist mit jedem auf der Welt über 6 Schritte verbunden.
+
+11. (Bonus) Was ist der Unterschied zwischen R Skript und R Markdown (RMD?)
+R Skript ist reiner Code und mit R Markdown kann ich Text und Codechunks gleichzeitig verwenden, das ist z.B. für Forschungsberichte nützlich. RMD-Dateien kann man auch einfach in Word oder pdf/html umwandeln ("knitten")
+
+-------------
+## Chunk beschreiben
+
+Ein Chunk lautet: 
+```{r beispielchunk}
+noten %>%
+  select(name, note) %>%
+   filter(note < 2.0) 
+```
+   
+a). Erkläre in 1-2 Sätzen, was in diesem Chunk passiert.
+Aus dem Datensatz Noten werden mithilfe der Pipe zuerst die Spalten name und note selektiert und im Anschluss nach Allen Noten unter 2,0 gefiltert.
+   
+b). Welche Spalten werden angezeigt?
+name, note
+
+c). Welche Zeilen werden angezeigt?
+Nur Noten unter 2,0
+
+d). Was sind Annotationen und wie mache ich sie?
+Hinweise in Code-Chunks, die nicht mit ausgeführt werden. 
+Macht man mit # davor
+
+
+-------------
+# Netzwerke beschreiben
+
+a) Was ist der Unterschied zwischen einem unimodalen, bimodalen und multimodalen Netzwerk? Und je ein Beispiel.
+Unimodal: Eine Art von Knoten (z.B. nur PolitikerInnen)
+Bimodal: Zwei Arten von Knoten (z.B. PolitikerInnen und Organisationen)
+Multimodal: Mehr als 2 Arten von Knoten (z.B. PolitikerInnen, Organisationen und Parteien)
+-------------
+
+# Deskriptive Netzwerkanalyse
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+# Pakete laden
+library(igraph)
+library(tidygraph)
+library(tidyverse)
+```
+
+Wir lesen das Beispielnetzwerk "Students" ein.
+
+```{r Netzwerk einlesen}
+
+# edgelist einlesen
+el <- read.csv("https://raw.githubusercontent.com/hdm-crpr/226305/master/data/crpr2/edges.csv", header=T, as.is=T, sep = ",")
+
+# Nodelist einlesen
+nl <- read.csv("https://raw.githubusercontent.com/hdm-crpr/226305/master/data/crpr2/nodes.csv", header=T, as.is=T, sep = ",")
+
+# erstellt das Netzwerk als tidygraph-Objekt
+s <- tbl_graph(nodes = nl, edges = el, directed = TRUE)
+
+# Netzwerk aufrufen
+s
+```
+
+c) Ist das Netzwerk gerichtet?
+```{r gerichtet}
+is_directed(s)
+```
+Ja.
+
+d) Wie viele Komponenten hat das Netzwerk?
+```{r komponenten}
+count_components(s)
+```
+Es hat 2 Komponenten
+
+e) Wie hoch ist die Dichte?
+```{r dichte}
+edge_density(s) # als Wert zwischen 0 und 1
+
+dichte_prozent <- edge_density(s)*100 # Als Prozentwert in neuer Funktion
+dichte_prozent
+```
+Die Dichte ist 0,125
+Bzw. Die Dichte ist 12,5% 
+
+f) Wie hoch ist die durchschnittliche Pfaddistanz?
+```{r pfaddist_mean}
+mean_distance(s)
+```
+5,7
+
+g) Wie hoch ist die Reziprozität?
+```{r rezirozität}
+reciprocity(s)
+```
+0,43
+
+h) Bonus: Stelle alle erhobenen Werte in einer Tabelle dar.
+```{r}
+
+```
+
+---------------
+
+# Zentralitätsmaße
+
+Berechne:
+
+Degree
+Indegree
+Outdegree
+Betweenness
+
+```{r zentralitaetsmasse}
+c_comparison <- tibble( # Darstellung als Tabelle für Übersichtlichkeit
+  id = V(s)$id, 
+  name = V(s)$name, 
+  degree = degree(s, mode = "all"), # Degree
+  indegree = degree(s, mode = "in"),  #Indegree
+  outdegree = degree(s, mode = "out"), # Outdegree
+  betweenness = betweenness(s, normalized = TRUE)
+)
+
+c_comparison
+```
+
+
+und beantworten:
+
+Wer hat den höchsten Degree? 
+Knoten 18
+
+Wer hat den höchsten Indegree?
+-> Knoten 18
+
+Wer hat den höchsten Outdegree?
+-> Knoten 28
+
+Wer hat den höchsten Betweenness-Wert?
+-> Knoten 19
+```{r}
+# Höchster Degree
+which.max(degree(s, mode = "all"))
+
+# Höchster Indegree
+which.max(degree(s, mode = "in"))
+
+# Höchster Outdegree
+which.max(degree(s, mode = "out"))
+
+# Höchste Betweenness
+which.max(betweenness(s, normalized = TRUE))
+```
+```{r}
+# Gleiches Spiel, jetzt mit Namen darstellen statt Knotennummer
+
+# Höchster Outdegree
+V(s)$name_first[which.max(degree(s, mode = "out"))] # V(s)$name_first: V(s) nimmt alle Knoten (Verticles) aus dem Netzwerk s und $name_first damit holt man die Spalte name_first
+
+# Höchster Degree
+V(s)$name_first[which.max(degree(s, mode = "all"))]
+
+# Höchster Indegree
+V(s)$name_first[which.max(degree(s, mode = "in"))]
+
+# Höchste Betweenness
+V(s)$name_first[which.max(betweenness(s, normalized = TRUE))]
+```
+
+### Verständnisfragen
+„Welche Person ist vermutlich die populärste?“
+
+„Welche Person bekommt die meisten Verbindungen?“
+
+„Welche Person verbindet Gruppen miteinander?“
+
+---------------
+# Weitere Funktionen
+
+In tidyverse ist schon der starwars-Datensatz integriert, deshalb können wir das einfach so laden:
+```{r starwars_aufrufen}
+starwars # Datensatz aufrufen
+
+?starwars # Codebuch anzeigen zum Datensatz
+```
+
+a) Zeige nur die Spalten name und height an
+b) Finde alle Personen über 180cm
+c) und sortiere dann Absteigend nach größe 
+
+d) Wer ist die größte Figur im Datensatz? 
+-> Yarel Proof mit 264cm
+
+```{r}
+starwars |> 
+  select(name, height) |>  # a) zeigt nur Spalten name und height an |> 
+  filter(height > 180) |>  # b) filtert alle größer als 180 |> 
+  arrange(desc(height)) # c) absteigend nach Größe sortieren
+```
+e) Und wer ist die kleinste?
+-> Yoda mit 66 cm
+
+```{r}
+starwars |> 
+  select(name, height) |> # wählt nur die 2 Spalten aus die wir hierfür brauchen
+  arrange((height)) # e) aufsteigend nach Größe sortieren, achtung hier reicht arrange() man braucht nicht ascending oder so
+```
+
+
+d) Füge in starwars eine neue Spalte hinzu, die die Größe in Metern anzeigt (statt height wäre das: height/100)
+```{r}
+starwars |>
+  mutate(height_m = height / 100) # mutate fügt eine neue Spalte hinzu die height_m heißt. wenn man eine Spalte umbenennen will nutzt man rename
+
+# Bonus: neue Spalte direkt neben height einsortieren
+starwars |>
+  mutate(height_m = height / 100, .after = height)
+```
+
+
+e) Rechne die durchschnittliche Größe aller Charaktere im starwars-Datensatz aus
+```{r}
+starwars |>
+  summarise(mean_height = mean(height, na.rm = TRUE))
+```
+Durchschnittliche Größe beträgt 174.6049	
+
+
+f) Was macht dieser Code? (1-2 Sätze)
+```{r}
+starwars %>%
+  filter(species == "Droid") %>%
+  select(name)
+```
+Nimmt den Datensatz Starwars, filtert nach Spezies Droid(e) und wählt dann die Spalte Name aus, damit man nur die Namen der Droiden sieht
+---------------
+# Teil- und Egonetzwerke
